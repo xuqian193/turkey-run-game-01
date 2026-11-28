@@ -94,6 +94,14 @@ function inside(rect, x, y) {
   return x >= rect.x && x <= rect.x + rect.w && y >= rect.y && y <= rect.y + rect.h;
 }
 
+// The click / keypress that starts (or resumes, or restarts) a run also
+// buffers a jump — without this the turkey hops the instant the run begins.
+function consumeStartInput(input) {
+  input.jumpBuffer = 0;
+  input.jumpHeld = false;
+  input._prevJumpHeld = false;
+}
+
 // --- One fixed step of the whole game (pure except for hooks/audio) ---
 export function stepGame(state, input, dt, audioState, rng) {
   const s = bindSfx(audioState);
@@ -108,7 +116,7 @@ export function stepGame(state, input, dt, audioState, rng) {
     state.muted = !state.muted;
     if (audioState) setMuted(audioState, state.muted);
   }
-  if (input.pointerPressed && (state.mode === 'playing' || state.mode === 'paused')) {
+  if (input.pointerPressed && (state.mode === 'playing' || state.mode === 'paused' || state.mode === 'title')) {
     const muteBtn = layoutButtons(state).mute;
     if (inside(muteBtn, input.pointerX, input.pointerY)) {
       state.muted = !state.muted;
@@ -124,7 +132,9 @@ export function stepGame(state, input, dt, audioState, rng) {
       // Mute clicked: handled above, do not start.
     } else if (input.confirmPressed || input.pointerPressed) {
       s.click();
-      return startRun(state, rng);
+      const next = startRun(state, rng);
+      consumeStartInput(input);
+      return next;
     }
     return state;
   }
@@ -133,6 +143,7 @@ export function stepGame(state, input, dt, audioState, rng) {
     if (input.pausePressed || input.confirmPressed || input.pointerPressed) {
       state.mode = 'playing';
       s.click();
+      consumeStartInput(input);
     }
     return state;
   }
@@ -142,7 +153,9 @@ export function stepGame(state, input, dt, audioState, rng) {
     const clickedRestart = input.pointerPressed && inside(buttons.restart, input.pointerX, input.pointerY);
     if (input.restartPressed || input.confirmPressed || clickedRestart) {
       s.click();
-      return startRun(state, rng);
+      const next = startRun(state, rng);
+      consumeStartInput(input);
+      return next;
     }
     return state;
   }

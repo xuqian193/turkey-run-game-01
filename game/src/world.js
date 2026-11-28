@@ -14,7 +14,7 @@ export function makeObstacle(kind, x, rng) {
     case 'fence': return { ...base, w: 46, h: 72, y: GROUND_Y - 72 };
     case 'haybale': return { ...base, w: 84, h: 88, y: GROUND_Y - 88 };
     case 'oven': return { ...base, w: 96, h: 112, y: GROUND_Y - 112 };
-    case 'knifeFloor': return { ...base, w: 92, h: 46, y: GROUND_Y - 46, low: true };
+    case 'knifeFloor': return { ...base, w: 64, h: 40, y: GROUND_Y - 40, low: true };
     case 'knifeSwing': return { ...base, w: 30, h: 150, y: GROUND_Y - 190, swing: true };
     case 'haystack': return { ...base, w: 110, h: 96, y: GROUND_Y - 96, hide: true };
     default: return { ...base, w: 50, h: 70, y: GROUND_Y - 70 };
@@ -73,7 +73,7 @@ export function spawnChunk(state, rng) {
     const second = kind === 'oven' || kind === 'knifeSwing'
       ? 'fence'
       : pickObstacleKind(stageIdx, rng);
-    const gap = 230 + rng.range(0, 120);
+    const gap = 260 + rng.range(0, 120);
     state.obstacles.push(makeObstacle(second, x + obstacle.w + gap, rng));
   }
   return obstacle;

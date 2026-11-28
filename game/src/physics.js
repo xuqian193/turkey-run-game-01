@@ -6,7 +6,8 @@
 import {
   GROUND_Y, GRAVITY, FALL_GRAVITY_MULT, JUMP_VELOCITY, FLAP_VELOCITY,
   MAX_FALL, COYOTE_TIME, JUMP_BUFFER, JUMP_CUT, SLIDE_TIME,
-  PLAYER_W, PLAYER_H, FARMER_MAX_GAP, FARMER_DRIFT, FARMER_CORN_PUSH,
+  PLAYER_W, PLAYER_H, FARMER_MAX_GAP,
+  FARMER_LUNGE, FARMER_LUNGE_GAP, farmerDriftFor, FARMER_CORN_PUSH,
   FARMER_HIT_PULL, FARMER_NEAR_MISS_PUSH, FARMER_HIDE_PUSH,
   CORN_SCORE, FEATHER_SCORE, HEART_SCORE, NEAR_MISS_SCORE, MAX_LIVES,
 } from './config.js';
@@ -74,7 +75,12 @@ export function stepPlayer(player, input, dt) {
       return 'jump';
     }
     if (!player.grounded && player.jumps < 2) {
-      player.vy = -FLAP_VELOCITY;
+      // Wing flap: a save-hop, not a second full jump. It only ever lifts
+      // the turkey (vy = min(vy, -FLAP_VELOCITY)) — flapping while still
+      // rising fast leaves vy alone, so an early flap wastes the flap
+      // instead of cutting the jump short and dropping the turkey onto
+      // the obstacle it was clearing.
+      player.vy = Math.min(player.vy, -FLAP_VELOCITY);
       player.jumps = 2;
       input.jumpBuffer = 0;
       return 'flap';
@@ -121,11 +127,13 @@ export function startSlide(player) {
   return false;
 }
 
-// The farmer chase: he drifts closer on his own; pickups and near-misses
+// The farmer chase: he drifts closer on his own — faster the further the
+// run has gone — and lunges when he is close; pickups and near-misses
 // push him back; a stumble yanks him forward. Returns 'caught' when he
 // grabs the turkey.
 export function stepFarmer(state, dt) {
-  state.farmerGap -= FARMER_DRIFT * dt;
+  const drift = farmerDriftFor(state.distance) + (state.farmerGap < FARMER_LUNGE_GAP ? FARMER_LUNGE : 0);
+  state.farmerGap -= drift * dt;
   if (state.farmerGap > FARMER_MAX_GAP) state.farmerGap = FARMER_MAX_GAP;
   if (state.farmerGap <= 0) {
     state.farmerGap = 0;

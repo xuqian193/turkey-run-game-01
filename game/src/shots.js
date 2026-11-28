@@ -25,32 +25,38 @@ export function stageShot(shot, seed = 1) {
   if (shot === 'play') {
     // Mid-run in the kitchen: turkey mid-jump over a glowing oven, a
     // swinging cleaver ahead, corn arc, farmer close behind, HUD busy.
+    // Staging (re-composed 2026-11-28): distance 1141 puts the scenery
+    // barn off-screen (offset 486 -> barn at -286 / 2314) and the trees
+    // clear of the turkey; the oven sits UNDER the turkey (240-336, turkey
+    // 260-322) so the jump reads; the cleaver is frozen mid-swing
+    // (phase 4.83 -> ~49 deg, blade diagonal, not a sliver); the haystack
+    // is fully on-screen (1120-1230, its HIDE! label at x 1175).
     state.mode = 'playing';
-    state.distance = 1187;
+    state.distance = 1141;
     state.score = 12840;
     state.combo = 4;
     state.bestCombo = 4;
     state.lives = 2;
-    state.speed = 512;
+    state.speed = 500;
     state.farmerGap = 92; // close! the threat meter is red
     state.stats.corn = 23;
     state.stats.nearMisses = 5;
     const p = state.player;
-    p.x = 260; p.y = GROUND_Y - 66 - 118; p.vy = -320; p.grounded = false; p.jumps = 1;
+    p.x = 260; p.y = GROUND_Y - 66 - 150; p.vy = -380; p.grounded = false; p.jumps = 1;
     p.runPhase = 2.2;
     state.obstacles = [
-      makeObstacle('oven', 430, rng),
+      makeObstacle('oven', 240, rng),
       makeObstacle('knifeSwing', 760, rng),
-      makeObstacle('fence', 1060, rng),
-      makeObstacle('haystack', 1220, rng),
+      makeObstacle('fence', 950, rng),
+      makeObstacle('haystack', 1120, rng),
     ];
-    state.obstacles[1].phase = 0.6;
+    state.obstacles[1].phase = 4.83;
     state.pickups = [
-      makePickup('corn', 470, GROUND_Y - 225),
-      makePickup('corn', 516, GROUND_Y - 255),
-      makePickup('corn', 562, GROUND_Y - 225),
+      makePickup('corn', 265, GROUND_Y - 190),
+      makePickup('corn', 305, GROUND_Y - 225),
+      makePickup('corn', 345, GROUND_Y - 190),
       makePickup('feather', 860, GROUND_Y - 260),
-      makePickup('corn', 1080, GROUND_Y - 150),
+      makePickup('corn', 1000, GROUND_Y - 150),
     ];
     state.message = '';
     state.stageAnnounce = 'THE KITCHEN — mind the oven!';
