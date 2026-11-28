@@ -651,20 +651,24 @@ export function drawHUD(ctx, state) {
     ctx.fill();
     ctx.restore();
   }
-  // Stage name.
+  // Stage name, on its own dark pill so drifting clouds never wash it out.
   const stage = stageFor(state.distance);
-  text(ctx, stage.name, 30, 92, 16, 'rgba(255,255,255,0.9)', 'left');
-  // Farmer threat meter.
+  ctx.font = '800 16px system-ui, sans-serif';
+  const stageW = Math.ceil(ctx.measureText(stage.name).width);
+  ctx.fillStyle = 'rgba(40,20,5,0.55)';
+  rr(ctx, 12, 80, stageW + 36, 26, 10); ctx.fill();
+  text(ctx, stage.name, 30, 93, 16, 'rgba(255,255,255,0.9)', 'left');
+  // Farmer threat meter, dropped below the stage-name pill.
   const threat = 1 - state.farmerGap / 340;
   ctx.fillStyle = 'rgba(40,20,5,0.55)';
-  rr(ctx, 12, 100, 250, 30, 10); ctx.fill();
-  text(ctx, 'FARMER', 24, 115, 13, '#ffb3ab', 'left');
+  rr(ctx, 12, 114, 250, 30, 10); ctx.fill();
+  text(ctx, 'FARMER', 24, 129, 13, '#ffb3ab', 'left');
   ctx.fillStyle = 'rgba(255,255,255,0.25)';
-  rr(ctx, 96, 107, 150, 15, 7); ctx.fill();
+  rr(ctx, 96, 121, 150, 15, 7); ctx.fill();
   ctx.fillStyle = threat > 0.66 ? '#e63946' : threat > 0.4 ? '#ff7a1a' : '#ffd23e';
-  rr(ctx, 96, 107, Math.max(8, 150 * threat), 15, 7); ctx.fill();
+  rr(ctx, 96, 121, Math.max(8, 150 * threat), 15, 7); ctx.fill();
   if (threat > 0.66) {
-    text(ctx, "HE'S CLOSE!", 256, 115, 14, '#ff6b5e', 'left');
+    text(ctx, "HE'S CLOSE!", 256, 129, 14, '#ff6b5e', 'left');
   }
   // Pause + mute buttons (top right, drawn as icons).
   drawIconButton(ctx, buttons.pause, 'II', state.mode === 'paused');
@@ -707,23 +711,30 @@ function drawBigButton(ctx, rect, label, pulse) {
 export function drawTitle(ctx, state, t) {
   drawBackground(ctx, state, t);
   // A big friendly turkey (hero art) on the left, farmer peeking on the right.
+  // The turkey stands on the ground clear of both panels: at scale 1.7 it
+  // spans about x 6-182, y 459-600, so it clears the panels' left edge
+  // (x=210) and the barn's left edge (x=188) with its feet on GROUND_Y.
+  // (Scale 2.4 could never fit: the turkey is ~247 px wide at 2.4, wider
+  // than the whole 210 px strip left of the panels.)
   ctx.save();
-  ctx.translate(300, 470);
-  ctx.scale(2.4, 2.4);
+  ctx.translate(100, 537);
+  ctx.scale(1.7, 1.7);
   drawTurkey(ctx, { x: -31, y: -33, w: 62, h: 66, grounded: true, sliding: false, invulnT: 0, runPhase: t * 2, hidden: false }, state, t);
   ctx.restore();
-  // Farmer peeking in from the right edge (gap -780 puts him at x≈1010).
-  drawFarmer(ctx, { farmerGap: -780 }, t);
-  // Title block.
-  ctx.fillStyle = 'rgba(40,20,5,0.45)';
+  // Farmer peeking in from the right edge (gap -880 puts him at x≈1110,
+  // so his speech bubble, x≈1116-1266, fully clears the panels' right
+  // edge at x=1070 and stays inside the 1280 px screen).
+  drawFarmer(ctx, { farmerGap: -880 }, t);
+  // Title block (opaque: drifting clouds must not bleed through).
+  ctx.fillStyle = 'rgba(40,20,5,0.92)';
   rr(ctx, VIEW_W / 2 - 430, 56, 860, 250, 24); ctx.fill();
   shadowedText(ctx, 'GOBBLE & GO!', VIEW_W / 2, 122, 76, '#ffd23e');
   shadowedText(ctx, 'A THANKSGIVING TURKEY ESCAPE', VIEW_W / 2, 182, 26, '#ffffff');
   text(ctx, 'Thanksgiving is coming. The oven is hot, the carving knife is out,', VIEW_W / 2, 228, 19, '#ffe9b8', 'center');
   text(ctx, 'and Farmer Bram is right behind you. Run 2000 m to the forest gate!', VIEW_W / 2, 254, 19, '#ffe9b8', 'center');
   text(ctx, 'JUMP  Space / ↑ / Click     SLIDE  ↓ / Shift     HIDE in hay  ↓ near a haystack', VIEW_W / 2, 292, 17, '#ffffff', 'center');
-  // Controls + tips panel.
-  ctx.fillStyle = 'rgba(40,20,5,0.45)';
+  // Controls + tips panel (opaque, same as the title block above).
+  ctx.fillStyle = 'rgba(40,20,5,0.92)';
   rr(ctx, VIEW_W / 2 - 430, 330, 860, 150, 18); ctx.fill();
   text(ctx, 'HOW TO ESCAPE', VIEW_W / 2, 356, 20, '#ffd23e', 'center');
   text(ctx, 'CORN pushes the farmer back  |  Golden feathers are worth 250', VIEW_W / 2, 388, 17, '#ffffff', 'center');
